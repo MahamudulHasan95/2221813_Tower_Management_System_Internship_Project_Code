@@ -1,0 +1,48 @@
+# Local databases, backups, and journals
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.bak
+*.backup
+
+# Locally generated credentials and configuration
+.env
+.env.*
+!.env.example
+owner-recovery-code.txt
+*recovery*code*.txt
+initial-demo-credentials.txt
+*credentials*.txt
+
+# Private captures and runtime data
+media/
+recordings/
+snapshots/
+uploads/
+*.log
+logs/
+sessions/
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.cache/
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.temp
+
+# Bundles and personal backups
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
