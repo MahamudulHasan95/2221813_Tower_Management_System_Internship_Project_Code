@@ -43,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):
    self.send_error(403);return
   path=urlsplit(self.path).path
   if path=='/healthz' and method=='GET':
-   self.send_response(200);self.send_header('Content-Type','text/plain');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b'OK');return
+   self.send_response(200);self.send_header('Content-Type','text/plain; charset=utf-8');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b'OK');return
   if method=='POST':
    if cloud.CLOUD and not cloud.valid_origin(self.headers.get('Origin','')):
     self.send_error(403);return
@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
    except core.Error as e:result={'error':str(e)};status=e.status
    except (ValueError,TypeError,KeyError,OverflowError):result={'error':'Invalid media request.'};status=400
    except (BrokenPipeError,ConnectionResetError):return
-   self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(json.dumps(result).encode());return
+   self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(json.dumps(result).encode());return
   if path.startswith('/api/'):
    result,status,token=dispatch(path,method,self.rfile.read(length) if method=='POST' else b'',self.headers.get('Cookie'),self.headers)
    self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store')
@@ -81,7 +81,7 @@ class Handler(BaseHTTPRequestHandler):
    self.end_headers();self.wfile.write(json.dumps(result).encode());return
   p=static_file(path) if method=='GET' else None
   if not p:self.send_error(404);return
-  data=p.read_bytes();self.send_response(200);self.send_header('Content-Type',mimetypes.guess_type(p)[0] or 'application/octet-stream');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store' if path in ('/','/index.html','/platform/login/','/platform/login/index.html','/customer/login/','/customer/login/index.html') else 'no-cache');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(data)
+  data=p.read_bytes();mime=mimetypes.guess_type(p)[0] or 'application/octet-stream';content_type=mime+('; charset=utf-8' if mime.startswith('text/') or mime in ('application/javascript','application/json','image/svg+xml','application/xml') else '');self.send_response(200);self.send_header('Content-Type',content_type);self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store' if path in ('/','/index.html','/platform/login/','/platform/login/index.html','/customer/login/','/customer/login/index.html') else 'no-cache');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(data)
 def main():
  try:
   config=cloud.configuration()
