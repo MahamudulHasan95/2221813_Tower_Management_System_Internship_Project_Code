@@ -2,6 +2,18 @@
 
 A local internship demonstration of tower operations, account administration, alarm handling, maintenance workflows, and simulated equipment control. This repository contains source code and fictional demonstration records. It does not connect to live towers, production networks, or remote CCTV systems.
 
+## Live System Demonstration
+
+- [Arknetics Ltd. Administration Portal](https://tower-management-system-tower-security.onrender.com/platform/login/)
+- [Customer Organization Portal](https://tower-management-system-tower-security.onrender.com/customer/login/)
+- [Virtual Equipment Control Platform](https://tower-management-system-tower-security.onrender.com/controller/)
+
+The live application is hosted on Render's free tier and may take approximately 50 seconds or longer to wake up after inactivity.
+
+## Project Presentation
+
+- [View Tower Management System Presentation](https://docs.google.com/presentation/d/1xhILelDquFf7bt6gCXUqVofdtwA7Y_Ot/edit?usp=sharing&ouid=109261147995534176611&rtpof=true&sd=true)
+
 ## Features
 
 - Separate Arknetics platform and customer organization login portals
