@@ -57,3 +57,24 @@ The database, login history, session records, generated credentials, recovery co
 ## Verification
 
 Run `python -m unittest discover -s tests -p "test_*.py"` for backend checks. Optional browser scripts require Playwright and Chromium; no browser dependency is installed by the normal setup. Tests use disposable databases and generate their own test credentials.
+
+## Render free-tier academic demonstration
+
+Create a **Python web service** from the `render-deployment` branch. Use `pip install -r requirements.txt` as the build command and `python3 -m backend.standalone` as the start command. Set the health-check path to `/healthz`. Do not run the interactive setup command on Render.
+
+Configure these environment variables in Render's secret/environment settings:
+
+| Name | Purpose |
+| --- | --- |
+| `TOMS_CLOUD_MODE` | Required; set to `1` to enable the Render listener and cloud request guards. |
+| `TOMS_OWNER_PASSWORD` | Required; secret Main Owner password for a fresh database. Use 12–128 characters including uppercase, lowercase, a digit, and a symbol. |
+| `RENDER_EXTERNAL_HOSTNAME` | Required; Render normally provides the exact public hostname. Requests with any other Host are rejected. |
+| `PORT` | Required; Render normally provides it. The server binds to this port on `0.0.0.0`. |
+| `PYTHON_VERSION` | Recommended; pin a fully qualified supported Python 3.10+ release. |
+| `TOMS_DEMO_CREDENTIALS` | Optional secret JSON object mapping selected seeded, non-owner account IDs to distinct strong passwords. For example, configure account IDs needed for the demonstration. Unlisted accounts get random, undisclosed passwords. |
+| `TOMS_OWNER_RECOVERY_CODE` | Optional distinct strong secret for single-use owner password recovery. No cloud recovery code is written to a file. |
+| `TOMS_DB` | Optional SQLite path; use only a writable path. It remains temporary on a free web service. |
+
+Cloud secrets are used only when a fresh database is initialized. Changing them later does not change passwords in an existing database. Cloud mode never writes the initial demo passwords or owner recovery code to credential files. Keep the account ID/password mapping and recovery code in Render's secret settings, and do not place secret values in commands, source, or logs. HTTP POST requests must have the exact `https://` origin matching `RENDER_EXTERNAL_HOSTNAME`; use the Render HTTPS URL.
+
+Render free web services have an ephemeral filesystem and can spin down. A restart, redeploy, or spin down can erase the local SQLite database, including accounts, sessions, telemetry, alarms, and other changes, as well as camera recordings. The next start creates a fresh seeded demonstration database. This configuration is for a temporary academic demonstration, not durable or production use.

@@ -32,7 +32,7 @@ def connection():
   c.execute('BEGIN IMMEDIATE');yield c;c.commit()
  except: c.rollback();raise
  finally:c.close()
-def init(initial_password=None, demo_password=None):
+def init(initial_password=None, demo_password=None, demo_credentials=None, cloud_mode=False, recovery_code=None):
  if initial_password is None and not DB.exists():
   raise Error('Run python -m backend.setup before starting the server.',400)
  DB.parent.mkdir(parents=True,exist_ok=True)
@@ -46,20 +46,27 @@ def init(initial_password=None, demo_password=None):
    require(initial_password is not None,'Run python -m backend.setup before starting the server.',400)
    password(initial_password)
    data=json.loads((ROOT/'backend/seed.json').read_text(encoding='utf-8'))
-   demo_credentials=[]
+   supplied=demo_credentials or {}
+   if cloud_mode:
+    valid_ids={str(r['id']) for r in data['users'] if r['role']!='owner'}
+    require(set(supplied)<=valid_ids,'Unknown account ID in TOMS_DEMO_CREDENTIALS.',400)
+   generated_credentials=[]
    for k in COLS:
     for i,r in enumerate(data[k]):
      if k=='users':
-      credential=initial_password if r['role']=='owner' else demo_password or secrets.token_urlsafe(24)
+      credential=initial_password if r['role']=='owner' else supplied.get(str(r['id'])) or demo_password or secrets.token_urlsafe(24)
       r['password_hash']=hashpw(credential)
-      if r['role']!='owner' and demo_password is None:demo_credentials.append(f"{r['id']}: {credential}")
+      if r['role']!='owner' and demo_password is None and not cloud_mode:generated_credentials.append(f"{r['id']}: {credential}")
      if k=='equipment':r.update(lifecycle='Installed',lifecycleHistory=[])
      put(c,k,r,str(i) if k=='logs' else None)
    c.execute("INSERT INTO meta VALUES ('initialized','1'),('revision','0')")
-   code=secrets.token_urlsafe(24); c.execute('INSERT INTO meta VALUES (?,?)',('recovery_hash',hashpw(code)))
-   path=DB.parent/'owner-recovery-code.txt';path.write_text(code+'\n',encoding='utf-8');print('Owner recovery code saved to',path)
-   if demo_credentials:
-    path=DB.parent/'initial-demo-credentials.txt';path.write_text('\n'.join(demo_credentials)+'\n',encoding='utf-8');print('Demo account credentials saved to',path)
+   if cloud_mode and recovery_code:
+    c.execute('INSERT INTO meta VALUES (?,?)',('recovery_hash',hashpw(recovery_code)))
+   if not cloud_mode:
+    code=secrets.token_urlsafe(24); c.execute('INSERT INTO meta VALUES (?,?)',('recovery_hash',hashpw(code)))
+    path=DB.parent/'owner-recovery-code.txt';path.write_text(code+'\n',encoding='utf-8');print('Owner recovery code saved to',path)
+    if generated_credentials:
+     path=DB.parent/'initial-demo-credentials.txt';path.write_text('\n'.join(generated_credentials)+'\n',encoding='utf-8');print('Demo account credentials saved to',path)
   from .telemetry import init_tables
   init_tables(c)
   from .media import init_tables as init_media
